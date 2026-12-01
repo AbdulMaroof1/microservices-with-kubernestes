@@ -1,0 +1,30 @@
+// Prisma schema for Order Service
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+model Order {
+  id          String      @id @default(uuid())
+  variantId   String // ID from Product Service (no foreign key: different database)
+  quantity    Int
+  unitPrice   Int // price at order time, smallest currency unit (paisa)
+  totalAmount Int // quantity * unitPrice
+  status      OrderStatus @default(PENDING)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([status])
+  @@map("orders")
+}
