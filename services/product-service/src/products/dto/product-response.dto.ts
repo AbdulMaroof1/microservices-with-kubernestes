@@ -22,6 +22,21 @@ export class VariantResponseDto {
   }
 }
 
+// GET /v1/products/variants/:variantId: a variant plus its product's name,
+// so callers (e.g. Order Service) get everything in one request
+export class VariantDetailResponseDto extends VariantResponseDto {
+  productName: string;
+
+  static fromWithProduct(
+    variant: ProductVariant & { product: Pick<Product, 'name'> },
+  ): VariantDetailResponseDto {
+    return {
+      ...VariantResponseDto.from(variant),
+      productName: variant.product.name,
+    };
+  }
+}
+
 // Public API shape of a product with its variants
 export class ProductResponseDto {
   id: string;

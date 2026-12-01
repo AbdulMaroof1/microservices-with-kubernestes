@@ -9,6 +9,7 @@ import { ConfigService } from '@nestjs/config';
 // (tolerant reader: extra fields in the response are ignored)
 export interface ProductVariant {
   id: string;
+  productName: string;
   name: string;
   sku: string;
   price: number;

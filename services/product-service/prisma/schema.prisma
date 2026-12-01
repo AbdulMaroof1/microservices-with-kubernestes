@@ -34,3 +34,22 @@ model ProductVariant {
   @@index([productId])
   @@map("product_variants")
 }
+
+enum ReservationStatus {
+  RESERVED // stock taken for an order
+  RELEASED // given back (payment failed)
+}
+
+// One row per order that took stock. Lets us give stock back exactly once
+// (Kafka may deliver payment.failed twice) and ignore duplicate order.created.
+model StockReservation {
+  id        String            @id @default(uuid())
+  orderId   String            @unique // no FK: order lives in order_db
+  variantId String
+  quantity  Int
+  status    ReservationStatus @default(RESERVED)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  @@map("stock_reservations")
+}

@@ -1,5 +1,6 @@
 import { ValidationPipe, VersioningType } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { MicroserviceOptions, Transport } from '@nestjs/microservices';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { PrismaExceptionFilter } from './common/filters/prisma-exception.filter';
@@ -34,6 +35,21 @@ async function bootstrap() {
     SwaggerModule.createDocument(app, swaggerConfig),
   );
 
-  await app.listen(process.env.PORT ?? 3001);
+  // Kafka consumer: same app also listens to topics (@EventPattern handlers)
+  app.connectMicroservice<MicroserviceOptions>({
+    transport: Transport.KAFKA,
+    options: {
+      client: {
+        clientId: 'product-service',
+        brokers: (process.env.KAFKA_BROKERS ?? 'localhost:9092').split(','),
+      },
+      consumer: {
+        groupId: 'product-service', // all copies of this service share one group
+      },
+    },
+  });
+  await app.startAllMicroservices(); // start Kafka listener
+
+  await app.listen(process.env.PORT ?? 3001); // start HTTP
 }
 bootstrap();

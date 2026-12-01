@@ -18,6 +18,11 @@ enum OrderStatus {
 model Order {
   id          String      @id @default(uuid())
   variantId   String // ID from Product Service (no foreign key: different database)
+  // Snapshot of the product at order time (what the customer actually bought).
+  // Copied once from Product Service; later product changes don't affect this order.
+  productName String
+  variantName String
+  sku         String
   quantity    Int
   unitPrice   Int // price at order time, smallest currency unit (paisa)
   totalAmount Int // quantity * unitPrice

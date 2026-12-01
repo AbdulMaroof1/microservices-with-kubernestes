@@ -3,6 +3,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import {
   ProductResponseDto,
+  VariantDetailResponseDto,
   VariantResponseDto,
 } from './dto/product-response.dto';
 
@@ -40,12 +41,13 @@ export class ProductsService {
     return ProductResponseDto.from(product);
   }
 
-  async findVariant(variantId: string): Promise<VariantResponseDto> {
+  async findVariant(variantId: string): Promise<VariantDetailResponseDto> {
     const variant = await this.prisma.productVariant.findUnique({
       where: { id: variantId },
+      include: { product: { select: { name: true } } },
     });
     if (!variant) throw new NotFoundException(`Variant ${variantId} not found`);
-    return VariantResponseDto.from(variant);
+    return VariantDetailResponseDto.fromWithProduct(variant);
   }
 
   // Missing variant -> Prisma P2025 -> PrismaExceptionFilter returns 404

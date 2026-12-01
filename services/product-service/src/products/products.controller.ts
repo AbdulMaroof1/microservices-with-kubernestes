@@ -18,6 +18,7 @@ import {
 import { CreateProductDto } from './dto/create-product.dto';
 import {
   ProductResponseDto,
+  VariantDetailResponseDto,
   VariantResponseDto,
 } from './dto/product-response.dto';
 import { UpdateStockDto } from './dto/update-stock.dto';
@@ -53,7 +54,7 @@ export class ProductsController {
   @ApiNotFoundResponse({ description: 'Variant not found' })
   findVariant(
     @Param('variantId', ParseUUIDPipe) variantId: string,
-  ): Promise<VariantResponseDto> {
+  ): Promise<VariantDetailResponseDto> {
     return this.productsService.findVariant(variantId);
   }
 

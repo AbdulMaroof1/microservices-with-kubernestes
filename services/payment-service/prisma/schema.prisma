@@ -1,0 +1,26 @@
+// Prisma schema for Payment Service
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PaymentStatus {
+  SUCCEEDED
+  FAILED
+}
+
+model Payment {
+  id            String        @id @default(uuid())
+  orderId       String        @unique // one payment per order (no FK: order lives in order_db)
+  amount        Int // smallest currency unit (paisa)
+  status        PaymentStatus
+  failureReason String?
+  createdAt     DateTime      @default(now())
+
+  @@map("payments")
+}
